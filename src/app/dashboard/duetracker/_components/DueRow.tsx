@@ -84,11 +84,12 @@ export function DueRow({
   return (
     <div
       style={{
-        padding: "11px 16px",
-        borderBottom: `1px solid ${V.border}`,
+        padding: "12px",
         opacity: item.isHidden ? 0.45 : isOpeningPayment ? 0.65 : 1,
-        background: status === "pending" ? "rgba(239,68,68,0.05)" : "transparent",
-        borderLeft: status === "pending" ? `3px solid ${V.neg}` : "3px solid transparent",
+        background: V.card,
+        borderRadius: 12,
+        margin: "8px 12px",
+        border: `1px solid ${V.border}`,
         transition: "opacity 120ms ease",
       }}
     >
@@ -110,7 +111,7 @@ export function DueRow({
           />
         )}
 
-        <div style={{ flex: 1, minWidth: 180 }}>
+        <div style={{ flex: 1, minWidth: isMobile ? 120 : 180 }}>
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <span style={{ fontSize: 14, fontWeight: 700, textDecoration: strike ? "line-through" : "none", color: strike ? V.faint : V.text }}>{item.name}</span>
             {item.isFixed && <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 999, background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>Fixed</span>}
@@ -198,8 +199,8 @@ export function DueRow({
               </select>
             </>
           ) : (
-            <div style={{ textAlign: isMobile ? "left" : "right", width: isMobile ? "100%" : undefined }}>
-              <div style={{ fontSize: 14, fontWeight: 700, textDecoration: status === "waived" ? "line-through" : "none", color: status === "paid" ? V.pos : status === "partial" ? V.accent : status === "waived" ? V.faint : V.text }}>
+            <div style={{ textAlign: "right", width: isMobile ? "100%" : undefined }}>
+              <div style={{ fontSize: 15, fontWeight: 700, textDecoration: status === "waived" ? "line-through" : "none", color: status === "paid" ? V.pos : status === "partial" ? V.accent : status === "waived" ? V.faint : V.text }}>
                 {currency} {amount.toLocaleString()}
               </div>
               {entry && entry.amountPaid > 0 && (
