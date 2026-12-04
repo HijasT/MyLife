@@ -29,9 +29,7 @@ export function DueTrackerHeader({
   return (
     <div style={{ padding: "22px 24px 0", display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
       <div>
-        <div style={{ fontSize: 13, color: V.accent, fontWeight: 700, letterSpacing: "0.04em" }}>DUE TRACKER</div>
-        <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.1, marginTop: 2 }}>{monthLabel}</div>
-        <div style={{ fontSize: 13, color: V.faint, marginTop: 4 }}>Recurring payments &amp; status</div>
+        <div style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.1, marginTop: 2 }}>{monthLabel}</div>
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <button style={btn} onClick={onToggleShowHidden}>
@@ -43,7 +41,7 @@ export function DueTrackerHeader({
         <button style={isLocked ? btnP : btn} onClick={onToggleLock}>
           {isLocked ? "Unlock month" : "Lock month"}
         </button>
-        <button style={btnP} onClick={onOpenAddItem}>
+        <button style={{...btnP,background:"#0f766e",boxShadow:"none"}} onClick={onOpenAddItem}>
           + Add due
         </button>
       </div>
