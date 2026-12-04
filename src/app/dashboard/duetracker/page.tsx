@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient, getClientUser } from "@/lib/supabase/client";
 import { todayDubai, getUserTimezone, APP_TZ } from "@/lib/timezone";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -766,6 +767,11 @@ export default function DueTrackerPage() {
   return (
     <div style={{ minHeight: "100vh", background: V.bg, color: V.text, fontFamily: "system-ui,sans-serif" }}>
       <style>{`@keyframes duetracker-spin{to{transform:rotate(360deg)}}`}</style>
+
+      <nav aria-label="Due Tracker sections" style={{display:"flex",gap:8,padding:"16px 24px 0"}}>
+        <span aria-current="page" style={btnP}>Payables</span>
+        <Link href="/dashboard/duetracker/receivables" style={btn}>Receivables</Link>
+      </nav>
 
       <DueTrackerHeader
         V={V}
