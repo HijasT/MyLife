@@ -760,18 +760,24 @@ export default function DueTrackerPage() {
   const V = getTheme(isDark);
   const { shadow, btn, btnP, inp } = styleKit(V, isDark, isMobile);
 
+  const formatAed = (amount: number) => `AED ${amount.toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
   if (loading) {
     return <LoadingSpinner bg={V.bg} accent={V.accent} />;
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: V.bg, color: V.text, fontFamily: "system-ui,sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: V.bg, color: V.text, maxWidth: 1152, margin: "0 auto" }}>
       <style>{`@keyframes duetracker-spin{to{transform:rotate(360deg)}}`}</style>
 
-      <nav aria-label="Due Tracker sections" style={{display:"flex",gap:8,padding:"16px 24px 0"}}>
-        <span aria-current="page" style={btnP}>Payables</span>
-        <Link href="/dashboard/duetracker/receivables" style={btn}>Receivables</Link>
-      </nav>
+      <div className="px-4 pt-6 md:px-6">
+        <h1 className="text-2xl font-bold mb-4">Due Tracker</h1>
+        <nav className="flex gap-2" aria-label="Due Tracker sections">
+          <span aria-current="page" className="rounded-lg bg-teal-700 px-4 py-2 text-white font-semibold">Payables</span>
+          <Link className="rounded-lg border px-4 py-2" href="/dashboard/duetracker/receivables">Receivables</Link>
+        </nav>
+        <p className="mt-4 text-sm" style={{color:"var(--text-muted)"}}>Monthly dues, bills and payment progress across all groups.</p>
+      </div>
 
       <DueTrackerHeader
         V={V}
@@ -808,9 +814,9 @@ export default function DueTrackerPage() {
           V={V}
           shadow={shadow}
           cards={[
-            { label: "Total due (AED)", value: `AED ${stats.totalAed.toFixed(0)}` },
-            { label: "Paid", value: `AED ${stats.paidAed.toFixed(0)}`, color: V.pos },
-            { label: "Pending", value: `AED ${stats.pendingAed.toFixed(0)}`, color: V.accent },
+            { label: "Total due", value: formatAed(stats.totalAed) },
+            { label: "Paid", value: formatAed(stats.paidAed), color: V.pos },
+            { label: "Pending", value: formatAed(stats.pendingAed), color: V.warn },
             {
               label: "Settled",
               value: (
@@ -846,6 +852,7 @@ export default function DueTrackerPage() {
       )}
 
       <div style={{ padding: "14px 24px 24px", display: "flex", flexDirection: "column", gap: 14 }}>
+        <h2 className="text-xl font-bold">Groups</h2>
         {Array.from(groups.entries()).map(([group, rows]) => {
           const isIndia = group === settings.remittanceGroup;
           // The remittance widget renders under whichever group ISN'T the remittance-tracked
@@ -889,6 +896,7 @@ export default function DueTrackerPage() {
               isMobile={isMobile}
               group={group}
               itemCount={allGroupItems.length}
+              overdueCount={enrichedItems.filter(row => row.item.group === group && row.overdue).length}
               isCollapsed={isCollapsed}
               onToggleCollapse={() => toggleGroup(group)}
               currLabel={currLabel}
@@ -974,6 +982,18 @@ export default function DueTrackerPage() {
           );
         })}
       </div>
+
+      <section className="px-4 md:px-6 pb-6 space-y-3">
+        <h2 className="text-xl font-bold">Upcoming dues</h2>
+        {enrichedItems.filter(row => !isSettled(row.entry?.status ?? "pending") && row.cycle?.dueDate && !row.overdue).sort((a,b) => String(a.cycle?.dueDate).localeCompare(String(b.cycle?.dueDate))).slice(0,6).map(row => (
+          <button key={row.item.id} onClick={() => router.push(`/dashboard/duetracker/${row.item.id}`)} className="w-full rounded-xl border p-4 flex items-center gap-3 text-left" style={{background:V.card,borderColor:V.border}}>
+            <span aria-hidden="true" className="rounded-lg p-2" style={{background:V.posSoft,color:V.pos}}>▤</span>
+            <span className="flex-1 min-w-0"><strong className="block break-words">{row.item.name}</strong><span className="text-xs" style={{color:V.muted}}>Due {row.item.dueDay ?? "—"} · {row.item.group}</span></span>
+            <span className="text-right shrink-0"><strong className="block text-sm">{row.currency} {row.amount.toLocaleString("en-AE",{maximumFractionDigits:2})}</strong><span className="rounded-full px-2 py-1 text-xs capitalize" style={{background:V.warnSoft,color:V.warn}}>{row.entry?.status ?? "pending"}</span></span>
+          </button>
+        ))}
+        {!enrichedItems.some(row => !isSettled(row.entry?.status ?? "pending") && row.cycle?.dueDate && !row.overdue) && <p className="text-sm" style={{color:V.muted}}>No upcoming dues.</p>}
+      </section>
 
       {showAddItem && (
         <AddDueModal V={V} btn={btn} btnP={btnP} inp={inp} isMobile={isMobile} groups={settings.groups} onClose={() => setShowAddItem(false)} onSubmit={(item) => void addDueItem(item)} />
