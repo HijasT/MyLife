@@ -707,8 +707,9 @@ export default function DueTrackerPage() {
   const stats = useMemo(() => {
     let totalAed = 0;
     let paidAed = 0;
-    let settledCount = 0;
-    let itemCount = 0;
+    const countableItems = items.filter(item => !item.isHidden);
+    const settledCount = countableItems.filter(item => isSettled(getEntry(item.id)?.status ?? "pending")).length;
+    const itemCount = countableItems.length;
 
     for (const item of items.filter((i) => i.group !== settings.remittanceGroup)) {
       const entry = getEntry(item.id);
@@ -716,15 +717,11 @@ export default function DueTrackerPage() {
       const currency = effectiveCurrency(item, entry);
       const aed = toAed(amount, currency, settings.fxRates);
       totalAed += aed;
-      itemCount += 1;
       const status = entry?.status ?? "pending";
-      if (isSettled(status)) settledCount += 1;
       if (isPaid(status)) paidAed += aed;
     }
 
     totalAed += remittanceAed;
-    itemCount += remittanceInr > 0 ? 1 : 0;
-    if (isSettled(settings.remittanceStatus)) settledCount += remittanceInr > 0 ? 1 : 0;
     if (isPaid(settings.remittanceStatus)) paidAed += remittanceAed;
 
     return {
